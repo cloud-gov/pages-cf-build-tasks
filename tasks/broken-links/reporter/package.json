@@ -1,0 +1,12 @@
+{
+  "name": "pages-link-check-poc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fixture": "node fixture-server.js",
+    "scan": "node linkinator-runner.js"
+  },
+  "dependencies": {
+    "linkinator": "^8.0.0"
+  }
+}

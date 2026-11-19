@@ -1,3 +1,15 @@
+## 0.3.4 (2026-12-01)
+
+### Fixed
+
+- Update pipeline.yml
+
+## 0.3.3 (2026-12-01)
+
+### Maintenance
+
+- update cloud.gov pages build tasks
+
 ## 0.3.2 (2026-06-03)
 
 ### Maintenance
