@@ -2,6 +2,10 @@ ARG BASE_IMAGE
 # use custom build image
 FROM $BASE_IMAGE
 
+COPY ./Zscaler_Root_CA.pem /usr/local/share/ca-certificates/zscaler.crt
+
+RUN update-ca-certificates
+
 # cf task will always run here (and reset other images)
 WORKDIR /
 USER root

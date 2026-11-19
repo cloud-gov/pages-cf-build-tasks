@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Broken Link Report POC</title>
+
+  <style>
+    body {
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+      color: #222;
+    }
+
+    h1,
+    h2 {
+      margin-top: 2rem;
+    }
+
+    .summary {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin: 1.5rem 0;
+    }
+
+    .summary-item {
+      padding: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .summary-value {
+      display: block;
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    .finding {
+      margin: 1rem 0;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .finding summary {
+      padding: 1rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .finding-content {
+      padding: 0 1rem 1rem;
+    }
+
+    .occurrence {
+      margin-top: 1rem;
+      padding-left: 1rem;
+      border-left: 3px solid #ccc;
+    }
+
+    .unverified {
+      border-color: #b07800;
+    }
+
+    .status {
+      font-weight: 400;
+      margin-left: 0.5rem;
+    }
+
+    code {
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>Broken Link Report</h1>
+
+    <p id="scan-details">
+      Loading report...
+    </p>
+
+    <div
+      id="summary"
+      class="summary"
+      aria-label="Report summary"
+    ></div>
+
+    <section>
+      <h2>Broken links</h2>
+      <p>
+        These destinations returned a response confirming
+        that the link is broken.
+      </p>
+
+      <div id="broken-links"></div>
+    </section>
+
+    <section>
+      <h2>Could not verify</h2>
+      <p>
+        These destinations could not be reliably checked.
+        They may not actually be broken.
+      </p>
+
+      <div id="unverified-links"></div>
+    </section>
+  </main>
+
+  <script>
+    function summaryItem(value, label) {
+      const item = document.createElement('div');
+      item.className = 'summary-item';
+
+      const count = document.createElement('span');
+      count.className = 'summary-value';
+      count.textContent = value;
+
+      const description = document.createElement('span');
+      description.textContent = label;
+
+      item.append(count, description);
+
+      return item;
+    }
+
+    function occurrenceElement(occurrence) {
+      const container = document.createElement('div');
+      container.className = 'occurrence';
+
+      const sourceLabel = document.createElement('strong');
+      sourceLabel.textContent = 'Source page';
+
+      const source = document.createElement('div');
+      const sourceCode = document.createElement('code');
+      sourceCode.textContent =
+        occurrence.sourceUrl ?? 'Unknown';
+
+      source.append(sourceCode);
+
+      container.append(sourceLabel, source);
+
+      if (occurrence.displayText) {
+        const textLabel = document.createElement('strong');
+        textLabel.textContent = 'Link text';
+
+        const text = document.createElement('div');
+        text.textContent = occurrence.displayText;
+
+        container.append(textLabel, text);
+      }
+
+      return container;
+    }
+
+    function findingElement(finding, unverified = false) {
+      const details = document.createElement('details');
+      details.className =
+        `finding${unverified ? ' unverified' : ''}`;
+
+      const summary = document.createElement('summary');
+
+      const url = document.createElement('code');
+      url.textContent = finding.url;
+
+      const status = document.createElement('span');
+      status.className = 'status';
+
+      status.textContent = unverified
+        ? 'Could not verify'
+        : `HTTP ${finding.status}`;
+
+      summary.append(url, status);
+
+      const content = document.createElement('div');
+      content.className = 'finding-content';
+
+      const count = document.createElement('p');
+      count.textContent =
+        `${finding.occurrenceCount} affected ` +
+        `${finding.occurrenceCount === 1
+          ? 'location'
+          : 'locations'}`;
+
+      content.append(count);
+
+      if (unverified && finding.reason) {
+        const reason = document.createElement('p');
+
+        const reasonLabel =
+          document.createElement('strong');
+
+        reasonLabel.textContent = 'Reason: ';
+
+        reason.append(
+          reasonLabel,
+          finding.reason.message,
+        );
+
+        content.append(reason);
+      }
+
+      for (const occurrence of finding.occurrences) {
+        content.append(
+          occurrenceElement(occurrence),
+        );
+      }
+
+      details.append(summary, content);
+
+      return details;
+    }
+
+    async function renderReport() {
+      const response = await fetch('./broken-links.json');
+
+      if (!response.ok) {
+        throw new Error(
+          `Unable to load report: HTTP ${response.status}`,
+        );
+      }
+
+      const report = await response.json();
+
+      const {
+        scan,
+        linkCheckSummary,
+        brokenLinks,
+        unverifiedLinks,
+      } = report;
+
+      const scanDetails =
+        document.querySelector('#scan-details');
+
+      scanDetails.textContent =
+        `Scan completed ${new Date(
+          scan.completedAt,
+        ).toLocaleString()} in ` +
+        `${(scan.durationMs / 1000).toFixed(1)} seconds.`;
+
+      const summary =
+        document.querySelector('#summary');
+
+      summary.append(
+        summaryItem(
+          linkCheckSummary.totalBrokenDestinations,
+          'broken destinations',
+        ),
+        summaryItem(
+          linkCheckSummary.totalBrokenOccurrences,
+          'affected locations',
+        ),
+        summaryItem(
+          linkCheckSummary.totalUnverifiedDestinations,
+          'could not verify',
+        ),
+      );
+
+      const brokenContainer =
+        document.querySelector('#broken-links');
+
+      for (const finding of brokenLinks) {
+        brokenContainer.append(
+          findingElement(finding),
+        );
+      }
+
+      const unverifiedContainer =
+        document.querySelector('#unverified-links');
+
+      for (const finding of unverifiedLinks) {
+        unverifiedContainer.append(
+          findingElement(finding, true),
+        );
+      }
+    }
+
+    renderReport().catch((error) => {
+      document.querySelector(
+        '#scan-details',
+      ).textContent =
+        `Unable to render report: ${error.message}`;
+    });
+  </script>
+</body>
+</html>
