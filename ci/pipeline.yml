@@ -151,7 +151,7 @@ jobs:
           CREDHUB_CLIENT: ((credhub-user-agent-client))
           CREDHUB_SECRET: ((credhub-user-agent-secret))
           CREDHUB_SERVER: ((credhub-api-server))
-          CREDHUB_CA_CERT_VALUE: ((master-bosh-ca.certificate))
+          CREDHUB_CA_CERT_VALUE: ((bosh-director-info.tooling.ca_cert))
         on_failure: #@ slack_hook("failure", "rotate user agent")
         on_success: #@ slack_hook("success", "rotate user agent")
   #@ end
@@ -213,7 +213,7 @@ resources:
       aws_secret_access_key: ((ecr-aws-secret))
       repository: pages-cf-build-tasks
       aws_region: us-gov-west-1
-      tag_regex: "*-((deploy-env))"
+      tag_regex: ".*-((deploy-env))"
 
   - name: weekly-tuesdays-at-7am
     type: time
