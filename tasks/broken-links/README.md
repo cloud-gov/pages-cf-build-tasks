@@ -344,3 +344,12 @@ The following are intentionally deferred to production implementation:
 
 These are integration and productization concerns rather than prerequisites for demonstrating scanner and report feasibility.
 
+## Local Docker settings
+Include this to mitigate Zscaler issues blocking nodejs
+
+include --build-arg BUILD_ENV="LOCAL" when running docker
+ARG BUILD_ENV
+
+COPY ./Zscaler_Root_CA.pem /usr/local/share/ca-certificates/zscaler.crt
+
+RUN if [ "$BUILD_ENV" = "LOCAL" ] ; then update-ca-certificates ; fi

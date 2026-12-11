@@ -2,14 +2,6 @@ ARG BASE_IMAGE
 # use custom build image
 FROM $BASE_IMAGE
 
-# In order to prevent zscaler blocking nodejs npm update 
-# uncomment and include --build-arg BUILD_ENV="LOCAL" when running docker
-# ARG BUILD_ENV
-
-# COPY ./Zscaler_Root_CA.pem /usr/local/share/ca-certificates/zscaler.crt
-
-# RUN if [ "$BUILD_ENV" = "LOCAL" ] ; then update-ca-certificates ; fi
-
 # cf task will always run here (and reset other images)
 WORKDIR /
 USER root
