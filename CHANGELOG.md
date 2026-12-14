@@ -1,3 +1,26 @@
+## 0.3.5 (2026-12-14)
+
+### Fixed
+
+- Update pipeline.yml
+- Update pipeline.yml
+- Update pipeline.yml
+- comment out build env
+- tighten up local environment items
+
+### Maintenance
+
+- add broken link checker task
+- refactor runner to add retry cycle
+- update cloud.gov pages build tasks
+- release 0.3.3
+- release 0.3.4
+- update cloud.gov pages build tasks
+- release 0.3.4
+- update cloud.gov pages build tasks
+- release 0.3.4
+- add .env
+
 ## 0.3.4 (2026-12-01)
 
 ### Fixed
